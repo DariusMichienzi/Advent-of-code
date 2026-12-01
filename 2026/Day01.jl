@@ -1,4 +1,4 @@
-data = parse.(Int,readlines("DataFiles/Day01.txt"))  #read in the data an parse as a vector of Int
+data = parse.(Int,readlines("DataFiles/Day01.txt"))                                     #read in the data an parse as a vector of Int
 
 num = Dict([i=>count(x->x==i,data) for i in unique(data)])                              #define a dictionary where each unique value in data is assigned its count in the data
 
