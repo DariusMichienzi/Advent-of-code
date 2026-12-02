@@ -1,4 +1,4 @@
-data = parse.(Int,readlines("DataFiles/Day01.txt"))                                     #read in the data an parse as a vector of Int
+data = parse.(Int,readlines("/Users/er19801/Advent-of-code/2026/DataFiles/Day01.txt"))  #read in the data and parse as a vector of Int
 
 num = Dict([i=>count(x->x==i,data) for i in unique(data)])                              #define a dictionary where each unique value in data is assigned its count in the data
 
@@ -10,4 +10,4 @@ println("Part 1 answer: $ans1")                                                 
 
 ans2 = prod([k for (k, v) in num if v in sort(values(num))[1:3]])                       #answer 2 is the same as for one but without the need to reverse sort as to get least common values
 
-println("Part 1 answer: $ans2")                                                         #print to line the answer 
+println("Part 2 answer: $ans2")                                                         #print to line the answer 
