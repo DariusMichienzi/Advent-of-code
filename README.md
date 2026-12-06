@@ -4,7 +4,7 @@ My solutions to [Advent of Code](https://adventofcode.com), the yearly advent ca
 
 | Year | Days | Folder |
 |------|------|--------|
-| 2026 | 1–5  | [`2026/`](2026) |
+| 2026 | 1–6  | [`2026/`](2026) |
 | 2025 | 1–12 | [`2025/`](2025) |
 | 2024 | 1–25 | [`2024/`](2024) |
 
