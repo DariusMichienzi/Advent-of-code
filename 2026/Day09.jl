@@ -18,7 +18,7 @@ while changed
         mat[i] == '.' || continue                          
         possible = ['.','|','-','F','J','L','7']           
         for k in eachindex(boarders)
-            filter!(x -> !(x in P[k][get(mat,i+boarders[k],'#')]), possible)   # ← mat, not data
+            filter!(x -> !(x in P[k][get(mat,i+boarders[k],'#')]), possible)
         end
         if length(possible) == 2
             mat[i] = possible[2]
