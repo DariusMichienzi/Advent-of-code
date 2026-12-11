@@ -1,4 +1,4 @@
-data = permutedims(stack(readlines("/Users/er19801/Advent-of-code/2026/DataFiles/Day09_test.txt")))
+data = permutedims(stack(readlines("/Users/er19801/Advent-of-code/2026/DataFiles/Day09.txt")))
 
 mat = copy(data)
 boarders = [CartesianIndex(-1,0),CartesianIndex(0,1),CartesianIndex(1,0),CartesianIndex(0,-1)] #top,right,bottom,left
@@ -29,3 +29,158 @@ end
 
 ans1 = sum((1 + (i[1]-1) + (i[2]-1)*1000) * times[mat[i]] for i in CartesianIndices(mat))
 println("Part 1 answer: $ans1")
+
+#part 2
+#not very proud of this but it works 
+conn = Dict('|'=>[1,3],'-'=>[2,4],'F'=>[2,3],'7'=>[3,4],'L'=>[1,2],'J'=>[1,4]) # which boarders each shape joins
+
+traces = findall(x->x!='#',data)
+total = length(traces)
+
+links = fill(0,size(data)...,4)
+for i in traces, k in 1:4
+    if get(data,i+boarders[k],'#') != '#'
+        links[i,k] = -1
+    end
+end
+
+function SetLink!(links, i, k, v)
+    if links[i,k] != -1
+        return links[i,k] == v
+    end
+    links[i,k] = v
+    links[i+boarders[k], mod1(k+2,4)] = v
+    return true
+end
+
+for i in traces
+    if data[i] in keys(conn)
+        for k in 1:4
+            SetLink!(links, i, k, k in conn[data[i]] ? 1 : 0)
+        end
+    end
+end
+
+function ChainEnd(links, start, seen)
+    prev = start
+    cur = start
+    n = 1
+    while true
+        seen[cur] = true
+        nxt = nothing
+        for k in 1:4
+            if links[cur,k] == 1 && cur+boarders[k] != prev
+                nxt = cur+boarders[k]
+                break
+            end
+        end
+        if nxt === nothing || nxt == start
+            return cur, n
+        end
+        prev, cur = cur, nxt
+        n += 1
+    end
+end
+
+function Deduce!(links, traces, total)
+    changed = true
+    while changed
+        changed = false
+        for i in traces
+            on = count(==(1), links[i,:])
+            unknown = count(==(-1), links[i,:])
+            if on > 2 || on + unknown < 2
+                return false
+            end
+            if unknown > 0 && (on == 2 || on + unknown == 2)
+                v = on == 2 ? 0 : 1
+                for k in 1:4
+                    if links[i,k] == -1
+                        SetLink!(links, i, k, v)
+                    end
+                end
+                changed = true
+            end
+        end
+        seen = falses(size(data))
+        for i in traces
+            if count(==(1), links[i,:]) == 1 && !seen[i]
+                other, n = ChainEnd(links, i, seen)
+                for k in 1:4
+                    if i+boarders[k] == other && links[i,k] == -1 && n < total
+                        SetLink!(links, i, k, 0)
+                        changed = true
+                    end
+                end
+            end
+        end
+
+        for i in traces
+            if count(==(1), links[i,:]) == 2 && !seen[i]
+                _, n = ChainEnd(links, i, seen)
+                if n < total
+                    return false
+                end
+            end
+        end
+    end
+    return true
+end
+
+function Connected(links, traces, total)
+    reached = falses(size(data))
+    queue = [traces[1]]
+    reached[traces[1]] = true
+    n = 1
+    while length(queue) != 0
+        test = popfirst!(queue)
+        for k in 1:4
+            if links[test,k] != 0 && !reached[test+boarders[k]]
+                reached[test+boarders[k]] = true
+                push!(queue, test+boarders[k])
+                n += 1
+            end
+        end
+    end
+    return n == total
+end
+
+function Solve(links, traces, total)
+    if !Deduce!(links, traces, total) || !Connected(links, traces, total)
+        return nothing
+    end
+
+    pick = nothing
+    best = 9
+    for i in traces
+        unknown = count(==(-1), links[i,:])
+        if unknown > 0
+            score = count(==(1), links[i,:]) == 1 ? unknown : unknown + 4
+            if score < best
+                best = score
+                pick = (i, findfirst(==(-1), links[i,:]))
+            end
+        end
+    end
+    if pick === nothing
+        return links
+    end
+    for v in [1, 0]
+        trial = copy(links)
+        SetLink!(trial, pick[1], pick[2], v)
+        result = Solve(trial, traces, total)
+        if result !== nothing
+            return result
+        end
+    end
+    return nothing
+end
+
+sol = Solve(copy(links), traces, total)
+
+shape = Dict(v => k for (k, v) in conn)
+ans2 = 0
+for i in traces
+    global ans2 += (1 + (i[1]-1) + (i[2]-1)*1000) * times[shape[findall(==(1), sol[i,:])]]
+end
+println("Part 2 answer: $ans2")
