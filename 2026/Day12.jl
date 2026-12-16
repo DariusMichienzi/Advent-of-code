@@ -1,27 +1,5 @@
-data = readlines("/Users/er19801/Advent-of-code/2026/DataFiles/Day12.txt")
-
-recursive = Dict{Char,Matrix{Char}}()
-mundane   = Dict{Char,Matrix{Char}}()
-
-room = ' '
-block = String[]
-for line in [data; "Room \"?\":"]
-    m = match(r"^Room \"(.)\":", line)
-    if m !== nothing
-        if !isempty(block)
-            n = length(block[1])
-            recursive[room] = permutedims(stack(collect.(block[1:n])))
-            mundane[room]   = permutedims(stack(collect.(block[n+1:end])))
-        end
-        global room = m[1][1]
-        global block = String[]
-    elseif strip(line) != ""
-        push!(block, rstrip(line))
-    end
-end
-
-BIG = typemax(Int) ÷ 4  
-boarders = [CartesianIndex(-1,0),CartesianIndex(0,1),CartesianIndex(1,0),CartesianIndex(0,-1)]
+const BIG = typemax(Int) ÷ 4
+const boarders = (CartesianIndex(-1,0),CartesianIndex(0,1),CartesianIndex(1,0),CartesianIndex(0,-1))
 
 function StepsCross(grid,a,b) #1=top 2=right 3=bottom 4=left
     x,_ = size(grid)
@@ -81,18 +59,46 @@ function Cross(names, D)
     return out
 end
 
-function Workshop(D)
+function Workshop(D, recursive)
     names = recursive['T']
     m, _ = size(names)
     memory = Doors(names, D, [(CartesianIndex(r, 1), 4) for r in 1:m])
     return minimum(get(memory, (CartesianIndex(r, m), 2), BIG) for r in 1:m)
 end
 
-D = Dict(k => [StepsCross(mundane[k], a, b) for a in 1:4, b in 1:4] for k in keys(mundane))
+function main(file)
+    data = readlines(file)
 
-for level in 1:8
-    global D = Dict(k => Cross(recursive[k], D) for k in keys(recursive))
+    recursive = Dict{Char,Matrix{Char}}()
+    mundane   = Dict{Char,Matrix{Char}}()
+
+    room = ' '
+    block = String[]
+    for line in [data; "Room \"?\":"]
+        m = match(r"^Room \"(.)\":", line)
+        if m !== nothing
+            if !isempty(block)
+                n = length(block[1])
+                recursive[room] = permutedims(stack(collect.(block[1:n])))
+                mundane[room]   = permutedims(stack(collect.(block[n+1:end])))
+            end
+            room = m[1][1]
+            block = String[]
+        elseif strip(line) != ""
+            push!(block, rstrip(line))
+        end
+    end
+
+    D = Dict(k => [StepsCross(mundane[k], a, b) for a in 1:4, b in 1:4] for k in keys(mundane))
+
+    for level in 1:8
+        Dprev = D
+        D = Dict(k => Cross(recursive[k], Dprev) for k in keys(recursive))
+    end
+
+    ans1 = Workshop(D, recursive)
+    println("Part 1 answer: $ans1")
+
 end
 
-ans1 = Workshop(D)
-println("Part 1 answer: $ans1")
+main(isempty(ARGS) ? joinpath(@__DIR__, "DataFiles", "Day12.txt") : ARGS[1])

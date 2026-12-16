@@ -1,10 +1,4 @@
-data = readlines("/Users/er19801/Advent-of-code/2026/DataFiles/Day08.txt")
-
-seed = String(split(data[1]," ")[2])
-start = parse(Int,split(data[2]," ")[3])
-len = parse(Int,split(data[3]," ")[3])
-
-function locate(p, seed, mem = Dict())
+function locate(p, seed, mem = Dict{Int,Char}())
 
     if p in keys(mem)
         return mem[p]
@@ -24,10 +18,21 @@ function locate(p, seed, mem = Dict())
     return letter
 end
 
-ans1 = prod(locate.(start:start+len-1,seed))
-println("Part 1 answer: $ans1")
+function main(file)
+    data = readlines(file)
 
-#part 2 
+    seed = String(split(data[1]," ")[2])
+    start = parse(Int,split(data[2]," ")[3])
+    len = parse(Int,split(data[3]," ")[3])
 
-ans2 = prod(locate.(start+10^14:start+10^14+len-1,seed))
-println("Part 2 answer: $ans2")
+    ans1 = prod(locate.(start:start+len-1,seed))
+    println("Part 1 answer: $ans1")
+
+    #part 2
+
+    ans2 = prod(locate.(start+10^14:start+10^14+len-1,seed))
+    println("Part 2 answer: $ans2")
+
+end
+
+main(isempty(ARGS) ? joinpath(@__DIR__, "DataFiles", "Day08.txt") : ARGS[1])

@@ -1,12 +1,10 @@
-data = readlines("/Users/er19801/Advent-of-code/2026/DataFiles/Day04.txt")
-
 function BuildUnit(chars, len)
     unit = Char[]
     for col in 1:len
-        column  = chars[col:len:end]                     
+        column  = @view chars[col:len:end]
         letters = unique(filter(c -> c != '?', column))
         if length(letters) > 1
-            return nothing                               
+            return nothing
         end
         push!(unit, isempty(letters) ? '?' : letters[1])
     end
@@ -23,12 +21,20 @@ function ShortestUnit(text)
     end
 end
 
-ans1 = sum(length.(ShortestUnit.(data)))
+function main(file)
 
-println("Part 1 answer: $ans1")
+    data = readlines(file)
 
-#part 2 
+    ans1 = sum(length.(ShortestUnit.(data)))
 
-ans2 = length(ShortestUnit(prod(data)))
+    println("Part 1 answer: $ans1")
 
-println("Part 2 answer: $ans2")
+    #part 2
+
+    ans2 = length(ShortestUnit(prod(data)))
+
+    println("Part 2 answer: $ans2")
+
+end
+
+main(isempty(ARGS) ? joinpath(@__DIR__, "DataFiles", "Day04.txt") : ARGS[1])

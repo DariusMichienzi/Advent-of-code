@@ -1,18 +1,18 @@
-data = replace.(String.(split(readline("/Users/er19801/Advent-of-code/2026/DataFiles/Day05.txt")," ")),"["=>"","]"=>"")
-
 function append(T::Integer,A::String)
-    if ndigits(10*T + parse(Int,A)) >= 5
+    candidate = 10*T + parse(Int,A)
+    if ndigits(candidate) >= 5
         return T
     else
-        return 10*T + parse(Int,A)
+        return candidate
     end
 end
 
 function multiply(T::Integer,A::String)
-    if ndigits(T*parse(Int,replace(A,"*"=>""))) >= 5
+    candidate = T*parse(Int,replace(A,"*"=>""))
+    if ndigits(candidate) >= 5
         return T
     else
-        return T*parse(Int,replace(A,"*"=>""))
+        return candidate
     end
 end
 
@@ -26,10 +26,11 @@ function substitute(T::Integer,A::String)
 end
 
 function oct(T::Integer,A::String)
-    if ndigits(parse(Int, string(T, base=8))) >= 5
+    candidate = parse(Int, string(T, base=8))
+    if ndigits(candidate) >= 5
         return T
     else
-        return parse(Int, string(T, base=8))
+        return candidate
     end
 end
 
@@ -37,59 +38,66 @@ function bksp(T::Integer,A::String)
     return T ÷ 10
 end
 
-buttons = Dict()
+function main(file)
+    data = replace.(String.(split(readline(file)," ")),"["=>"","]"=>"")
 
-for button in data
-    if 'o'in button
-        buttons[button] = oct
-    elseif 'b' in button
-        buttons[button] = bksp
-    elseif '>' in button
-        buttons[button] = substitute
-    elseif '*' in button
-        buttons[button] = multiply
-    elseif '/' in button
-        buttons[button] = divide
-    else 
-        buttons[button] = append
-    end
-end
+    buttons = Dict{String,Function}()
 
-singles = [[x] for x in data]
-pairs   = [[x, y]    for x in data for y in data]
-triples = [[x, y, z]  for x in data for y in data for z in data]
-
-
-reached = Set(0)
-for press in [singles; pairs; triples]
-    T = 0
-        for i in press
-            T = buttons[i](T,i)
+    for button in data
+        if 'o'in button
+            buttons[button] = oct
+        elseif 'b' in button
+            buttons[button] = bksp
+        elseif '>' in button
+            buttons[button] = substitute
+        elseif '*' in button
+            buttons[button] = multiply
+        elseif '/' in button
+            buttons[button] = divide
+        else
+            buttons[button] = append
         end
-    push!(reached,T)
-end
-ans1 = sum(reached)
-println("Part 1 answer: $ans1")
-
-#part 2
-
-reached = Set(0)
-tested = Dict()
-
-changed = true
-while changed
-    global changed = false
-    for i in reached
-        for button in data
-            if !((button,i) in keys(tested))
-                res = buttons[button](i,button)
-                push!(reached,res)
-                tested[(button,i)] = res 
-                changed = true
-            end
-        end    
     end
+
+    singles = [[x] for x in data]
+    pairs   = [[x, y]    for x in data for y in data]
+    triples = [[x, y, z]  for x in data for y in data for z in data]
+
+
+    reached = Set(0)
+    for press in [singles; pairs; triples]
+        T = 0
+            for i in press
+                T = buttons[i](T,i)::Int
+            end
+        push!(reached,T)
+    end
+    ans1 = sum(reached)
+    println("Part 1 answer: $ans1")
+
+    #part 2
+
+    reached = Set(0)
+    tested = Dict{Tuple{String,Int},Int}()
+
+    changed = true
+    while changed
+        changed = false
+        for i in reached
+            for button in data
+                if !((button,i) in keys(tested))
+                    res = buttons[button](i,button)::Int
+                    push!(reached,res)
+                    tested[(button,i)] = res
+                    changed = true
+                end
+            end
+        end
+    end
+
+    ans2= sum(reached)
+    println("Part 2 answer: $ans2")
+
 end
 
-ans2= sum(reached)
-println("Part 2 answer: $ans2")
+main(isempty(ARGS) ? joinpath(@__DIR__, "DataFiles", "Day05.txt") : ARGS[1])
